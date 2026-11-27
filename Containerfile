@@ -2,11 +2,11 @@ FROM alpine as dummy
 # first line ist just that docker can build it... buildah can do without this line ...
 
 #
-# This image provides a more secure environment for running fhem than the 
-# vendor provided one. 
+# This image provides a more secure environment for running fhem than the
+# vendor provided one.
 #
-# It does not rely on running apt-get update/upgrade within the container but 
-# it is expected that every night a new version is build updating fhem and all 
+# It does not rely on running apt-get update/upgrade within the container but
+# it is expected that every night a new version is build updating fhem and all
 # its dependencies.
 #
 LABEL maintainer="dmeyer@federationhq.de"
@@ -16,10 +16,10 @@ LABEL license="MIT"
 
 
 #
-# this image is only required for the build stage as it provides 
+# this image is only required for the build stage as it provides
 # an easy way to drop build dependencies in the main image
 #
-FROM debian:bookworm-slim as builder
+FROM debian:trixie-slim as builder
 
 # Ensure we have a build environment
 RUN apt-get -q -y update && apt-get -q -y install git subversion build-essential pkg-config libtool libusb-dev autoconf locales-all
@@ -34,22 +34,25 @@ RUN git clone https://gitea.federationhq.de/byterazor/FHEM-NTFY.git /FHEM-NTFY
 RUN git clone https://gitea.federationhq.de/byterazor/FHEM-Lightcontrol.git /FHEM-Lightcontrol
 RUN git clone https://github.com/PatricSperling/FHEM_SST.git /SST
 
+RUN git clone https://github.com/knowthelist/ftui.git /ftui
+
 # patch LA_Metric to support any apikey
 RUN sed 's/.*apikey does not.*//' -i /fhem/FHEM/70_LaMetric2.pm
 RUN sed 's/.*apikey \!.*//' -i /fhem/FHEM/70_LaMetric2.pm
+
 #
 # the main fhem image
 #
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
-RUN apt-get -qy update 
-RUN apt-get -qy install tini bash tzdata ca-certificates curl gnupg locales jq nmap sqlite3 wget unzip mariadb-client i2c-tools 
+RUN apt-get -qy update
+RUN apt-get -qy install tini bash tzdata ca-certificates curl gnupg locales jq nmap sqlite3 wget unzip mariadb-client i2c-tools
 
 # configure locales and tzdata
 RUN sed -i '/de_DE.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
-ENV LANG de_DE.UTF-8  
-ENV LANGUAGE de_DE:de  
-ENV LC_ALL de_DE.UTF-8  
+ENV LANG de_DE.UTF-8
+ENV LANGUAGE de_DE:de
+ENV LC_ALL de_DE.UTF-8
 RUN ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime
 ENV TZ Europe/Berlin
 
@@ -109,7 +112,6 @@ RUN apt-get -qqy install --no-install-recommends \
     libyaml-perl \
     perl-base \
     libalgorithm-merge-perl \
-    libauthen-bitcard-perl \
     libauthen-captcha-perl \
     libauthen-cas-client-perl \
     libauthen-dechpwd-perl \
@@ -123,7 +125,6 @@ RUN apt-get -qqy install --no-install-recommends \
     libauthen-pam-perl \
     libauthen-passphrase-perl \
     libauthen-radius-perl \
-    libauthen-sasl-cyrus-perl \
     libauthen-sasl-perl \
     libauthen-sasl-saslprep-perl \
     libauthen-scram-perl \
@@ -275,6 +276,7 @@ COPY --from=builder  /FHEM-NTFY/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /FHEM-Lightcontrol/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /SST/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /SST/www/* /opt/fhem/www/
+COPY --from=builder  /ftui/www/* /usr/share/nginx/html/
 
 RUN cd /opt/fhem; contrib/commandref_join.pl
 
@@ -283,7 +285,7 @@ RUN ldconfig
 
 # fhem runs under the fhem user
 RUN adduser -u 34342 --disabled-login fhem
-RUN chown -R fhem:fhem /opt/fhem 
+RUN chown -R fhem:fhem /opt/fhem
 
 # add entrypoint and ensure executability
 ADD scripts/entryPoint.sh /entryPoint.sh
