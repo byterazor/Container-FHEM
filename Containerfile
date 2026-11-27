@@ -40,6 +40,9 @@ RUN git clone https://github.com/knowthelist/ftui.git /ftui
 RUN sed 's/.*apikey does not.*//' -i /fhem/FHEM/70_LaMetric2.pm
 RUN sed 's/.*apikey \!.*//' -i /fhem/FHEM/70_LaMetric2.pm
 
+# add custom mqtt templates
+RUN git clone https://gitea.federationhq.de/byterazor/fhem-mqtt-templates.git /fhem-mqtt-templates
+
 #
 # the main fhem image
 #
@@ -277,6 +280,10 @@ COPY --from=builder  /FHEM-Lightcontrol/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /SST/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /SST/www/* /opt/fhem/www/
 COPY --from=builder  /ftui/www/* /usr/share/nginx/html/
+
+# add custom mqtt templates
+#
+COPY --from=builder /fhem-mqtt-templates/mqtt2.template /opt/fhem/FHEM/lib/AttrTemplate/mqtt2.custom.template
 
 RUN cd /opt/fhem; contrib/commandref_join.pl
 
