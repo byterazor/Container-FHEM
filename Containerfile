@@ -32,6 +32,7 @@ RUN export LC_CTYPE=en_US.UTF-8;svn co https://svn.fhem.de/fhem/trunk/fhem
 RUN git clone https://gitea.federationhq.de/byterazor/FHEM-NEWSISPM.git /NEWSISPM
 RUN git clone https://gitea.federationhq.de/byterazor/FHEM-NTFY.git /FHEM-NTFY
 RUN git clone https://gitea.federationhq.de/byterazor/FHEM-Lightcontrol.git /FHEM-Lightcontrol
+RUN git clone https://gitea.federationhq.de/byterazor/FHEM-OpenWatch.git /FHEM-OpenWatch
 RUN git clone https://github.com/PatricSperling/FHEM_SST.git /SST
 
 RUN git clone https://github.com/knowthelist/ftui.git /ftui
@@ -277,6 +278,7 @@ COPY --from=builder  /fhem /opt/fhem
 COPY --from=builder  /NEWSISPM/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /FHEM-NTFY/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /FHEM-Lightcontrol/FHEM/* /opt/fhem/FHEM/
+COPY --from=builder  /FHEM-OpenWatch/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /SST/FHEM/* /opt/fhem/FHEM/
 COPY --from=builder  /SST/www/* /opt/fhem/www/
 COPY --from=builder  /ftui/www/* /usr/share/nginx/html/
